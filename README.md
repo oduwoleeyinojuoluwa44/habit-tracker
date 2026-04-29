@@ -1,36 +1,46 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Habit Tracker PWA
 
-## Getting Started
+## Project Overview
+A mobile-first Habit Tracker Progressive Web App built with Next.js. It features local persistence, offline support, and deterministic behavior.
 
-First, run the development server:
+## Setup Instructions
+1. Clone the repository.
+2. Run `npm install` to install dependencies.
+3. Run `npx playwright install` to install browser binaries for E2E tests.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+## Run Instructions
+- Development: `npm run dev`
+- Production Build: `npm run build`
+- Start Production Server: `npm run start`
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Test Instructions
+- Run all tests: `npm run test`
+- Unit tests: `npm run test:unit`
+- Integration tests: `npm run test:integration`
+- E2E tests: `npm run test:e2e`
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Local Persistence Structure
+The application uses `localStorage` for data persistence with the following keys:
+- `habit-tracker-users`: Stores a JSON array of users.
+- `habit-tracker-session`: Stores the current active session (userId and email).
+- `habit-tracker-habits`: Stores a JSON array of habits belonging to users.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## PWA Support
+Implemented using:
+- `manifest.json`: Defines the app name, icons, and display mode.
+- `sw.js`: A Service Worker that caches the app shell (`/`, `/login`, `/signup`, `/dashboard`) to allow offline access.
+- Registration script in `RootLayout`.
 
-## Learn More
+## Trade-offs or Limitations
+- **Security**: Local authentication is used instead of a secure server-side auth. Passwords are stored in plain text in `localStorage`.
+- **Sync**: Data is local to the browser and device; there is no cross-device synchronization.
+- **Storage Limits**: `localStorage` has a size limit (usually ~5MB), which might be exceeded if a user creates thousands of habits or completions.
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Test Mappings
+- `tests/unit/slug.test.ts`: Verifies habit slug generation logic.
+- `tests/unit/validators.test.ts`: Verifies habit name validation rules.
+- `tests/unit/streaks.test.ts`: Verifies streak calculation logic including consecutive days and duplicates.
+- `tests/unit/habits.test.ts`: Verifies completion toggling logic without mutation.
+- `tests/integration/auth-flow.test.tsx`: Verifies signup, login, and session creation flows.
+- `tests/integration/habit-form.test.tsx`: Verifies habit creation, editing, deletion, and completion toggling in the UI.
+- `tests/e2e/app.spec.ts`: Verifies end-to-end user journeys including splash redirection, authentication, persistence, and offline support.
